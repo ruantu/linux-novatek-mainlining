@@ -11,6 +11,18 @@
 	};
 };
 
+&gpio {
+	gpio-reserved-ranges = <CGPIO(4) 4>,
+			       <CGPIO(17) 6>,
+			       <PGPIO(0) 23>,
+			       <PGPIO(25) 1>,
+			       <SGPIO(4) 3>,
+			       <LGPIO(0) 10>,
+			       <DGPIO(0) 3>,
+			       <DGPIO(7) 1>,
+			       <AGPIO(1) 2>;
+};
+
 &pinctrl {
 	compatible = "novatek,nt98562-pinctrl";
 };

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 
+#include <dt-bindings/gpio/novatek,nt9856x-gpio.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 
@@ -42,6 +43,25 @@
 			reg = <0xf0010000 0x1000>,
 			      <0xf0030000 0x2000>;
 			reg-names = "top", "pad";
+		};
+
+		gpio: gpio@f0070000 {
+			compatible = "novatek,nt9856x-gpio";
+			reg = <0xf0070000 0x100>;
+			interrupts = <GIC_SPI 24 IRQ_TYPE_LEVEL_HIGH>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#address-cells = <0>;
+			#interrupt-cells = <2>;
+			gpio-ranges = <&pinctrl CGPIO(0) CGPIO(0) CGPIO_NUM_PINS>,
+				      <&pinctrl PGPIO(0) PGPIO(0) PGPIO_NUM_PINS>,
+				      <&pinctrl SGPIO(0) SGPIO(0) SGPIO_NUM_PINS>,
+				      <&pinctrl LGPIO(0) LGPIO(0) LGPIO_NUM_PINS>,
+				      <&pinctrl DGPIO(0) DGPIO(0) DGPIO_NUM_PINS>,
+				      <&pinctrl HGPIO(0) HGPIO(0) HGPIO_NUM_PINS>,
+				      <&pinctrl AGPIO(0) AGPIO(0) AGPIO_NUM_PINS>,
+				      <&pinctrl DSIGPIO(0) DSIGPIO(0) DSIGPIO_NUM_PINS>;
 		};
 
 		uart0: serial@f0290000 {
