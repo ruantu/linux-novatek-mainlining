@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 
 #include "nt9856x.dtsi"
+#include "nt98560-pinctrl.dtsi"
 
 / {
 	compatible = "novatek,nt98560";
+};
+
+&pinctrl {
+	compatible = "novatek,nt98560-pinctrl";
 };

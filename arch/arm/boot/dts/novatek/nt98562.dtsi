@@ -10,3 +10,7 @@
 		reg = <0x0 0x04000000>;
 	};
 };
+
+&pinctrl {
+	compatible = "novatek,nt98562-pinctrl";
+};
