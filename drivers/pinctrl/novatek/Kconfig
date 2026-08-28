@@ -7,3 +7,11 @@ config PINCTRL_NOVATEK
 	select GENERIC_PINCTRL_GROUPS
 	select GENERIC_PINMUX_FUNCTIONS
 	select PINMUX
+
+config PINCTRL_NOVATEK_NT9856X
+	bool "Novatek NT9856x pinctrl driver" if COMPILE_TEST
+	depends on OF && (MACH_NT9856X || COMPILE_TEST)
+	select PINCTRL_NOVATEK
+	help
+	  Say yes here to enable the pin controller on Novatek NT9856x
+	  SoCs.

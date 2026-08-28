@@ -3380,6 +3380,7 @@ F:	arch/arm/boot/dts/novatek/
 F:	arch/arm/mach-novatek/Kconfig
 F:	drivers/pinctrl/novatek/Kconfig
 F:	drivers/pinctrl/novatek/Makefile
+F:	drivers/pinctrl/novatek/pinctrl-novatek-nt9856x.c
 F:	drivers/pinctrl/novatek/pinctrl-novatek.c
 F:	drivers/pinctrl/novatek/pinctrl-novatek.h
 F:	include/dt-bindings/gpio/novatek,nt9856x-gpio.h

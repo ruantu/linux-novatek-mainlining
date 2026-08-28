@@ -1,0 +1,1380 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Copyright (C) 2026 Evan Zane <evan.zean@fastmail.com>
+ */
+
+#include <linux/bitops.h>
+#include <linux/bitfield.h>
+#include <linux/init.h>
+#include <linux/of.h>
+#include <linux/platform_device.h>
+#include <linux/pinctrl/pinctrl.h>
+#include <linux/types.h>
+
+#include <dt-bindings/gpio/novatek,nt9856x-gpio.h>
+
+#include "pinctrl-novatek.h"
+
+#define TOP_REG0_REG			0x00
+#define TOP_REG1_REG			0x04
+#define TOP_REG2_REG			0x08
+#define TOP_REG3_REG			0x0c
+#define TOP_REG4_REG			0x10
+#define TOP_REG5_REG			0x14
+#define TOP_REG6_REG			0x18
+#define TOP_REG7_REG			0x1c
+#define TOP_REG8_REG			0x20
+#define TOP_REG9_REG			0x24
+#define TOP_REG_CGPIO_REG		0xa0
+#define TOP_REG_PGPIO_REG		0xa8
+#define TOP_REG_SGPIO_REG		0xb0
+#define TOP_REG_LGPIO_REG		0xb8
+#define TOP_REG_DGPIO_REG		0xd0
+#define TOP_REG_HGPIO_REG		0xd8
+#define TOP_REG_AGPIO_REG		0xe0
+#define TOP_REG_DSIGPIO_REG		0xe8
+#define PAD_PULL_CGPIO0_REG		0x00
+#define PAD_PULL_CGPIO1_REG		0x04
+#define PAD_PULL_SGPIO_REG		0x0c
+#define PAD_PULL_PGPIO0_REG		0x10
+#define PAD_PULL_PGPIO1_REG		0x14
+#define PAD_PULL_LGPIO_REG		0x1c
+#define PAD_PULL_DSIGPIO_REG		0x20
+#define PAD_PULL_DGPIO_REG		0x24
+#define PAD_PULL_HGPIO_REG		0x28
+#define PAD_PULL_AGPIO_REG		0x2c
+#define PAD_DRIVE_CGPIO0_REG		0x40
+#define PAD_DRIVE_CGPIO1_REG		0x44
+#define PAD_DRIVE_SGPIO_REG		0x4c
+#define PAD_DRIVE_PGPIO0_REG		0x50
+#define PAD_DRIVE_PGPIO1_REG		0x54
+#define PAD_DRIVE_LGPIO_REG		0x5c
+#define PAD_DRIVE_DGPIO_REG		0x64
+#define PAD_DRIVE_CGPIO_HS_REG		0x68
+#define PAD_PWR1_REG			0x74
+#define PAD_DRIVE_HGPIO_REG		0x90
+#define PAD_DRIVE_AGPIO_REG		0x94
+#define PAD_DRIVE_DSIGPIO_REG		0x98
+
+/* TOP_REG1 bit fields */
+#define TOP_REG1_FSPI_SEL		BIT(13)
+#define TOP_REG1_SDIO0_SEL		BIT(14)
+#define TOP_REG1_SDIO2_SEL		BIT(17)
+#define TOP_REG1_SDIO1_SEL		GENMASK(19, 18)
+#define TOP_REG1_JTAG_SEL		BIT(20)
+#define TOP_REG1_SDIO2_BUS_WIDTH	BIT(31)
+#define TOP_REG1_MUX_UNSELECTED		0x0
+#define TOP_REG1_MUX_ROUTE_A		0x1
+#define TOP_REG1_MUX_ROUTE_B		0x2
+#define TOP_REG1_MUX_ROUTE_C		0x3
+
+/* TOP_REG3 bit fields */
+#define TOP_REG3_SPCLK_SEL		GENMASK(19, 18)
+
+/* TOP_REG5 bit fields */
+#define TOP_REG5_I2C0_SEL		GENMASK(1, 0)
+#define TOP_REG5_MDIO_SEL		GENMASK(3, 2)
+#define TOP_REG5_I2C1_SEL		GENMASK(5, 4)
+#define TOP_REG5_I2C2_SEL		GENMASK(7, 6)
+#define TOP_REG5_SPI0_SEL		GENMASK(9, 8)
+#define TOP_REG5_SPI1_SEL		GENMASK(11, 10)
+#define TOP_REG5_SPI2_SEL		GENMASK(13, 12)
+#define TOP_REG5_SPI2_RDY_SEL		GENMASK(15, 14)
+#define TOP_REG5_SPI0_DATA_WIDTH	BIT(16)
+#define TOP_REG5_SPI1_DATA_WIDTH	BIT(17)
+#define TOP_REG5_SPI2_DATA_WIDTH	BIT(18)
+#define TOP_REG5_SIF0_SEL		BIT(20)
+#define TOP_REG5_SIF1_SEL		BIT(22)
+#define TOP_REG5_SIF2_SEL		GENMASK(25, 24)
+#define TOP_REG5_SIF3_SEL		BIT(26)
+#define TOP_REG5_RMII_SEL		GENMASK(31, 30)
+
+/* TOP_REG6 bit fields */
+#define TOP_REG6_I2S_SEL		GENMASK(1, 0)
+#define TOP_REG6_I2S_MCLK_SEL		GENMASK(3, 2)
+#define TOP_REG6_DMIC_DATA0_SEL		BIT(5)
+#define TOP_REG6_DMIC_DATA1_SEL		BIT(6)
+#define TOP_REG6_DMIC_DATA_SEL		(TOP_REG6_DMIC_DATA0_SEL | TOP_REG6_DMIC_DATA1_SEL)
+#define TOP_REG6_REMOTE_SEL		GENMASK(8, 7)
+#define TOP_REG6_RTC_CLK_SEL		BIT(9)
+#define TOP_REG6_SP2CLK_SEL		GENMASK(11, 10)
+#define TOP_REG6_ETH_LED_SEL		GENMASK(14, 13)
+#define TOP_REG6_PWM8_SEL		GENMASK(18, 16)
+#define TOP_REG6_PWM9_SEL		GENMASK(21, 19)
+#define TOP_REG6_PWM10_SEL		GENMASK(24, 22)
+#define TOP_REG6_PWM11_SEL		GENMASK(27, 25)
+#define TOP_REG6_ETH_EXTCLK_SEL		BIT(28)
+#define TOP_REG6_DMIC_SEL		GENMASK(31, 30)
+#define TOP_REG6_PWM_UNSELECTED		0x0
+#define TOP_REG6_PWM_SEL_1		0x1
+#define TOP_REG6_PWM_SEL_2		0x2
+#define TOP_REG6_PWM_SEL_3		0x3
+#define TOP_REG6_PWM_SEL_4		0x4
+#define TOP_REG6_PWM_SEL_5		0x5
+
+/* TOP_REG7 bit fields */
+#define TOP_REG7_PWM0_SEL		GENMASK(2, 0)
+#define TOP_REG7_PWM1_SEL		GENMASK(5, 3)
+#define TOP_REG7_PWM2_SEL		GENMASK(8, 6)
+#define TOP_REG7_PWM3_SEL		GENMASK(11, 9)
+#define TOP_REG7_PWM4_SEL		GENMASK(14, 12)
+#define TOP_REG7_PWM5_SEL		GENMASK(17, 15)
+#define TOP_REG7_PWM6_SEL		GENMASK(20, 18)
+#define TOP_REG7_PWM7_SEL		GENMASK(23, 21)
+#define TOP_REG7_REMOTE_EXT_SEL		GENMASK(25, 24)
+#define TOP_REG7_PICNT0_SEL		GENMASK(27, 26)
+#define TOP_REG7_PICNT1_SEL		GENMASK(29, 28)
+#define TOP_REG7_PICNT2_SEL		GENMASK(31, 30)
+
+/* TOP_REG9 bit fields */
+#define TOP_REG9_UART0_SEL		BIT(0)
+#define TOP_REG9_UART1_ROUTE		GENMASK(3, 2)
+#define TOP_REG9_UART2_ROUTE		GENMASK(6, 4)
+#define TOP_REG9_UART1_AUX		GENMASK(9, 8)
+#define TOP_REG9_UART2_AUX		GENMASK(11, 10)
+#define TOP_REG9_UART_AUX_NONE		0x0
+#define TOP_REG9_UART_AUX_RTS_CTS	0x1
+#define TOP_REG9_UART_AUX_DE		0x2
+#define TOP_REG9_MUX_ROUTE_D		0x4
+#define TOP_REG9_MUX_ROUTE_E		0x5
+
+/* TOP_REG_CGPIO bit fields */
+#define TOP_REG_CGPIO_PIN(bit)		BIT(bit)
+
+/* PAD_PULL_CGPIO0 bit fields */
+#define PAD_PULL_CGPIO0_VALUE		GENMASK(1, 0)
+#define PAD_PULL_CGPIO0_NONE		0x0
+#define PAD_PULL_CGPIO0_DOWN		0x1
+#define PAD_PULL_CGPIO0_UP		0x2
+#define PAD_PULL_CGPIO0_KEEPER		0x3
+
+/* PAD_DRIVE_CGPIO0 bit fields */
+#define PAD_DRIVE_CGPIO0_VALUE		GENMASK(1, 0)
+
+/* PAD_DRIVE_CGPIO_HS bit fields */
+#define PAD_DRIVE_CGPIO_HS_VALUE	GENMASK(3, 0)
+
+/* PAD_PWR1 bit fields */
+#define PAD_PWR1_VOLTAGE		BIT(0)
+#define PAD_PWR1_ENABLE			BIT(4)
+#define PAD_PWR1_MC0			GENMASK(4, 0)
+
+/* PAD_DRIVE_HGPIO bit fields */
+#define PAD_DRIVE_HGPIO_4MA		0x0
+#define PAD_DRIVE_HGPIO_10MA		0x1
+
+#define PIN_BANK(pin)			((pin) >> 5)
+#define PIN_OFFSET(pin)			((pin) & 0x1f)
+
+#define PAD_DRIVE_TYPE_STANDARD		0
+#define PAD_DRIVE_TYPE_HIGH_SPEED	1
+#define PAD_DRIVE_TYPE_HGPIO		2
+
+static const struct pinctrl_pin_desc nt9856x_pins[] = {
+	PINCTRL_PIN(0, "cgpio0"),
+	PINCTRL_PIN(1, "cgpio1"),
+	PINCTRL_PIN(2, "cgpio2"),
+	PINCTRL_PIN(3, "cgpio3"),
+	PINCTRL_PIN(4, "cgpio4"),
+	PINCTRL_PIN(5, "cgpio5"),
+	PINCTRL_PIN(6, "cgpio6"),
+	PINCTRL_PIN(7, "cgpio7"),
+	PINCTRL_PIN(8, "cgpio8"),
+	PINCTRL_PIN(9, "cgpio9"),
+	PINCTRL_PIN(10, "cgpio10"),
+	PINCTRL_PIN(11, "cgpio11"),
+	PINCTRL_PIN(12, "cgpio12"),
+	PINCTRL_PIN(13, "cgpio13"),
+	PINCTRL_PIN(14, "cgpio14"),
+	PINCTRL_PIN(15, "cgpio15"),
+	PINCTRL_PIN(16, "cgpio16"),
+	PINCTRL_PIN(17, "cgpio17"),
+	PINCTRL_PIN(18, "cgpio18"),
+	PINCTRL_PIN(19, "cgpio19"),
+	PINCTRL_PIN(20, "cgpio20"),
+	PINCTRL_PIN(21, "cgpio21"),
+	PINCTRL_PIN(22, "cgpio22"),
+	PINCTRL_PIN(32, "pgpio0"),
+	PINCTRL_PIN(33, "pgpio1"),
+	PINCTRL_PIN(34, "pgpio2"),
+	PINCTRL_PIN(35, "pgpio3"),
+	PINCTRL_PIN(36, "pgpio4"),
+	PINCTRL_PIN(37, "pgpio5"),
+	PINCTRL_PIN(38, "pgpio6"),
+	PINCTRL_PIN(39, "pgpio7"),
+	PINCTRL_PIN(40, "pgpio8"),
+	PINCTRL_PIN(41, "pgpio9"),
+	PINCTRL_PIN(42, "pgpio10"),
+	PINCTRL_PIN(43, "pgpio11"),
+	PINCTRL_PIN(44, "pgpio12"),
+	PINCTRL_PIN(45, "pgpio13"),
+	PINCTRL_PIN(46, "pgpio14"),
+	PINCTRL_PIN(47, "pgpio15"),
+	PINCTRL_PIN(48, "pgpio16"),
+	PINCTRL_PIN(49, "pgpio17"),
+	PINCTRL_PIN(50, "pgpio18"),
+	PINCTRL_PIN(51, "pgpio19"),
+	PINCTRL_PIN(52, "pgpio20"),
+	PINCTRL_PIN(53, "pgpio21"),
+	PINCTRL_PIN(54, "pgpio22"),
+	PINCTRL_PIN(55, "pgpio23"),
+	PINCTRL_PIN(56, "pgpio24"),
+	PINCTRL_PIN(57, "pgpio25"),
+	PINCTRL_PIN(64, "sgpio0"),
+	PINCTRL_PIN(65, "sgpio1"),
+	PINCTRL_PIN(66, "sgpio2"),
+	PINCTRL_PIN(67, "sgpio3"),
+	PINCTRL_PIN(68, "sgpio4"),
+	PINCTRL_PIN(69, "sgpio5"),
+	PINCTRL_PIN(70, "sgpio6"),
+	PINCTRL_PIN(71, "sgpio7"),
+	PINCTRL_PIN(72, "sgpio8"),
+	PINCTRL_PIN(96, "lgpio0"),
+	PINCTRL_PIN(97, "lgpio1"),
+	PINCTRL_PIN(98, "lgpio2"),
+	PINCTRL_PIN(99, "lgpio3"),
+	PINCTRL_PIN(100, "lgpio4"),
+	PINCTRL_PIN(101, "lgpio5"),
+	PINCTRL_PIN(102, "lgpio6"),
+	PINCTRL_PIN(103, "lgpio7"),
+	PINCTRL_PIN(104, "lgpio8"),
+	PINCTRL_PIN(105, "lgpio9"),
+	PINCTRL_PIN(128, "dgpio0"),
+	PINCTRL_PIN(129, "dgpio1"),
+	PINCTRL_PIN(130, "dgpio2"),
+	PINCTRL_PIN(131, "dgpio3"),
+	PINCTRL_PIN(132, "dgpio4"),
+	PINCTRL_PIN(133, "dgpio5"),
+	PINCTRL_PIN(134, "dgpio6"),
+	PINCTRL_PIN(135, "dgpio7"),
+	PINCTRL_PIN(160, "hgpio0"),
+	PINCTRL_PIN(161, "hgpio1"),
+	PINCTRL_PIN(162, "hgpio2"),
+	PINCTRL_PIN(163, "hgpio3"),
+	PINCTRL_PIN(164, "hgpio4"),
+	PINCTRL_PIN(165, "hgpio5"),
+	PINCTRL_PIN(166, "hgpio6"),
+	PINCTRL_PIN(167, "hgpio7"),
+	PINCTRL_PIN(168, "hgpio8"),
+	PINCTRL_PIN(169, "hgpio9"),
+	PINCTRL_PIN(170, "hgpio10"),
+	PINCTRL_PIN(171, "hgpio11"),
+	PINCTRL_PIN(192, "agpio0"),
+	PINCTRL_PIN(193, "agpio1"),
+	PINCTRL_PIN(194, "agpio2"),
+	PINCTRL_PIN(224, "dsigpio0"),
+	PINCTRL_PIN(225, "dsigpio1"),
+	PINCTRL_PIN(226, "dsigpio2"),
+	PINCTRL_PIN(227, "dsigpio3"),
+	PINCTRL_PIN(228, "dsigpio4"),
+	PINCTRL_PIN(229, "dsigpio5"),
+	PINCTRL_PIN(230, "dsigpio6"),
+	PINCTRL_PIN(231, "dsigpio7"),
+	PINCTRL_PIN(232, "dsigpio8"),
+	PINCTRL_PIN(233, "dsigpio9"),
+	PINCTRL_PIN(234, "dsigpio10"),
+};
+
+#define PINMUX_SETTING(_reg, _mask, _val) \
+	{ \
+		.reg = (_reg), \
+		.mask = (_mask), \
+		.val = (_val) + BUILD_BUG_ON_ZERO((_val) & ~(_mask)), \
+	}
+
+#define PINMUX_GROUP(_name, _reg, _mask, _val, ...) \
+	{ \
+		.name = (_name), \
+		.pins = (const uint[]){ __VA_ARGS__ }, \
+		.npins = ARRAY_SIZE(((const uint[]){ __VA_ARGS__ })), \
+		.settings = (const struct novatek_mux_setting[]){ \
+			PINMUX_SETTING(_reg, _mask, _val) \
+		}, \
+		.nsettings = 1, \
+	}
+
+#define PINMUX_GROUP_NO_SETTINGS(_name, ...) \
+	{ \
+		.name = (_name), \
+		.pins = (const uint[]){ __VA_ARGS__ }, \
+		.npins = ARRAY_SIZE(((const uint[]){ __VA_ARGS__ })), \
+	}
+
+#define PWM_PINMUX_GROUP(_name, _reg, _mask, _route, _pin) \
+	PINMUX_GROUP((_name), (_reg), (_mask), FIELD_PREP_CONST((_mask), (_route)), (_pin))
+
+static const struct novatek_pinctrl_group nt9856x_sdio0_groups[] = {
+	PINMUX_GROUP("sdio0-pins",
+		     TOP_REG1_REG, TOP_REG1_SDIO0_SEL, FIELD_PREP_CONST(TOP_REG1_SDIO0_SEL, 1),
+		     CGPIO(11), CGPIO(12), CGPIO(13), CGPIO(14), CGPIO(15), CGPIO(16)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sdio1_groups[] = {
+	PINMUX_GROUP("sdio1-pins-a",
+		     TOP_REG1_REG, TOP_REG1_SDIO1_SEL,
+		     FIELD_PREP_CONST(TOP_REG1_SDIO1_SEL, TOP_REG1_MUX_ROUTE_A),
+		     CGPIO(17), CGPIO(18), CGPIO(19), CGPIO(20), CGPIO(21), CGPIO(22)),
+	PINMUX_GROUP("sdio1-pins-b",
+		     TOP_REG1_REG, TOP_REG1_SDIO1_SEL,
+		     FIELD_PREP_CONST(TOP_REG1_SDIO1_SEL, TOP_REG1_MUX_ROUTE_B),
+		     SGPIO(0), SGPIO(1), SGPIO(2), SGPIO(3), SGPIO(7), SGPIO(8)),
+	PINMUX_GROUP("sdio1-pins-c",
+		     TOP_REG1_REG, TOP_REG1_SDIO1_SEL,
+		     FIELD_PREP_CONST(TOP_REG1_SDIO1_SEL, TOP_REG1_MUX_ROUTE_C),
+		     DSIGPIO(2), DSIGPIO(3), DSIGPIO(4), DSIGPIO(5), DSIGPIO(6), DSIGPIO(7)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sdio2_groups[] = {
+	PINMUX_GROUP("sdio2-4bit-pins",
+		     TOP_REG1_REG, TOP_REG1_SDIO2_SEL | TOP_REG1_SDIO2_BUS_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG1_SDIO2_SEL, 1) |
+		     FIELD_PREP_CONST(TOP_REG1_SDIO2_BUS_WIDTH, 0),
+		     CGPIO(0), CGPIO(1), CGPIO(2), CGPIO(3), CGPIO(8), CGPIO(9)),
+	PINMUX_GROUP("sdio2-8bit-pins",
+		     TOP_REG1_REG, TOP_REG1_SDIO2_SEL | TOP_REG1_SDIO2_BUS_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG1_SDIO2_SEL, 1) |
+		     FIELD_PREP_CONST(TOP_REG1_SDIO2_BUS_WIDTH, 1),
+		     CGPIO(0), CGPIO(1), CGPIO(2), CGPIO(3), CGPIO(4), CGPIO(5), CGPIO(6), CGPIO(7),
+		     CGPIO(8), CGPIO(9)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_i2c0_groups[] = {
+	PINMUX_GROUP("i2c0-pins-a",
+		     TOP_REG5_REG, TOP_REG5_I2C0_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C0_SEL, TOP_REG1_MUX_ROUTE_A),
+		     SGPIO(7), SGPIO(8)),
+	PINMUX_GROUP("i2c0-pins-b",
+		     TOP_REG5_REG, TOP_REG5_I2C0_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C0_SEL, TOP_REG1_MUX_ROUTE_B),
+		     HGPIO(9), HGPIO(10)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_i2c1_groups[] = {
+	PINMUX_GROUP("i2c1-pins-a",
+		     TOP_REG5_REG, TOP_REG5_I2C1_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C1_SEL, TOP_REG1_MUX_ROUTE_A),
+		     SGPIO(4), SGPIO(5)),
+	PINMUX_GROUP("i2c1-pins-b",
+		     TOP_REG5_REG, TOP_REG5_I2C1_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C1_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(17), CGPIO(18)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_i2c2_groups[] = {
+	PINMUX_GROUP("i2c2-pins-a",
+		     TOP_REG5_REG, TOP_REG5_I2C2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C2_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(22), PGPIO(21)),
+	PINMUX_GROUP("i2c2-pins-b",
+		     TOP_REG5_REG, TOP_REG5_I2C2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C2_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(11), CGPIO(12)),
+	PINMUX_GROUP("i2c2-pins-c",
+		     TOP_REG5_REG, TOP_REG5_I2C2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_I2C2_SEL, TOP_REG1_MUX_ROUTE_C),
+		     DSIGPIO(9), DSIGPIO(8)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_uart0_groups[] = {
+	PINMUX_GROUP("uart0-pins",
+		     TOP_REG9_REG, TOP_REG9_UART0_SEL, FIELD_PREP_CONST(TOP_REG9_UART0_SEL, 1),
+		     PGPIO(23), PGPIO(24)),
+	PINMUX_GROUP("uart0-tx-pins",
+		     TOP_REG9_REG, TOP_REG9_UART0_SEL, FIELD_PREP_CONST(TOP_REG9_UART0_SEL, 1),
+		     PGPIO(23)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_uart1_groups[] = {
+	PINMUX_GROUP("uart1-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_NONE),
+		     PGPIO(17), PGPIO(18)),
+	PINMUX_GROUP("uart1-rts-cts-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     PGPIO(17), PGPIO(18), PGPIO(19), PGPIO(20)),
+	PINMUX_GROUP("uart1-de-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_DE),
+		     PGPIO(17), PGPIO(18), PGPIO(19)),
+	PINMUX_GROUP("uart1-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_NONE),
+		     CGPIO(15), CGPIO(16)),
+	PINMUX_GROUP("uart1-rts-cts-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     CGPIO(13), CGPIO(14), CGPIO(15), CGPIO(16)),
+	PINMUX_GROUP("uart1-de-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_DE),
+		     CGPIO(14), CGPIO(15), CGPIO(16)),
+	PINMUX_GROUP("uart1-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_NONE),
+		     PGPIO(0), PGPIO(1)),
+	PINMUX_GROUP("uart1-rts-cts-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     PGPIO(0), PGPIO(1), PGPIO(2), PGPIO(3)),
+	PINMUX_GROUP("uart1-de-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART1_ROUTE | TOP_REG9_UART1_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART1_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART1_AUX, TOP_REG9_UART_AUX_DE),
+		     PGPIO(0), PGPIO(1), PGPIO(2)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_uart2_groups[] = {
+	PINMUX_GROUP("uart2-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_NONE),
+		     DSIGPIO(0), DSIGPIO(1)),
+	PINMUX_GROUP("uart2-rts-cts-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     DSIGPIO(0), DSIGPIO(1), DSIGPIO(2), DSIGPIO(3)),
+	PINMUX_GROUP("uart2-de-pins-a",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_DE),
+		     DSIGPIO(0), DSIGPIO(1), DSIGPIO(2)),
+	PINMUX_GROUP("uart2-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_NONE),
+		     CGPIO(21), CGPIO(22)),
+	PINMUX_GROUP("uart2-rts-cts-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     CGPIO(19), CGPIO(20), CGPIO(21), CGPIO(22)),
+	PINMUX_GROUP("uart2-de-pins-b",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_DE),
+		     CGPIO(20), CGPIO(21), CGPIO(22)),
+	PINMUX_GROUP("uart2-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_NONE),
+		     PGPIO(4), PGPIO(5)),
+	PINMUX_GROUP("uart2-rts-cts-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_RTS_CTS),
+		     PGPIO(4), PGPIO(5), PGPIO(6), PGPIO(7)),
+	PINMUX_GROUP("uart2-de-pins-c",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_DE),
+		     PGPIO(4), PGPIO(5), PGPIO(6)),
+	PINMUX_GROUP("uart2-pins-d",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG9_MUX_ROUTE_D) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_NONE),
+		     SGPIO(0), SGPIO(1)),
+	PINMUX_GROUP("uart2-pins-e",
+		     TOP_REG9_REG, TOP_REG9_UART2_ROUTE | TOP_REG9_UART2_AUX,
+		     FIELD_PREP_CONST(TOP_REG9_UART2_ROUTE, TOP_REG9_MUX_ROUTE_E) |
+		     FIELD_PREP_CONST(TOP_REG9_UART2_AUX, TOP_REG9_UART_AUX_NONE),
+		     SGPIO(4), SGPIO(5)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_spi0_groups[] = {
+	PINMUX_GROUP("spi0-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI0_SEL | TOP_REG5_SPI0_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_DATA_WIDTH, 0),
+		     CGPIO(17), CGPIO(18), CGPIO(19)),
+	PINMUX_GROUP("spi0-dual-io-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI0_SEL | TOP_REG5_SPI0_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_DATA_WIDTH, 1),
+		     CGPIO(17), CGPIO(18), CGPIO(19), CGPIO(20)),
+	PINMUX_GROUP("spi0-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI0_SEL | TOP_REG5_SPI0_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_DATA_WIDTH, 0),
+		     SGPIO(6), SGPIO(7), SGPIO(8)),
+	PINMUX_GROUP("spi0-dual-io-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI0_SEL | TOP_REG5_SPI0_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI0_DATA_WIDTH, 1),
+		     SGPIO(5), SGPIO(6), SGPIO(7), SGPIO(8)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_spi1_groups[] = {
+	PINMUX_GROUP("spi1-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI1_SEL | TOP_REG5_SPI1_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_DATA_WIDTH, 0),
+		     DSIGPIO(4), DSIGPIO(5), DSIGPIO(6)),
+	PINMUX_GROUP("spi1-dual-io-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI1_SEL | TOP_REG5_SPI1_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_DATA_WIDTH, 1),
+		     DSIGPIO(4), DSIGPIO(5), DSIGPIO(6), DSIGPIO(7)),
+	PINMUX_GROUP("spi1-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI1_SEL | TOP_REG5_SPI1_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_DATA_WIDTH, 0),
+		     PGPIO(0), PGPIO(1), PGPIO(2)),
+	PINMUX_GROUP("spi1-dual-io-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI1_SEL | TOP_REG5_SPI1_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI1_DATA_WIDTH, 1),
+		     PGPIO(0), PGPIO(1), PGPIO(2), PGPIO(3)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_spi2_groups[] = {
+	PINMUX_GROUP("spi2-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 0),
+		     PGPIO(17), PGPIO(18), PGPIO(19)),
+	PINMUX_GROUP("spi2-dual-io-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 1),
+		     PGPIO(17), PGPIO(18), PGPIO(19), PGPIO(20)),
+	PINMUX_GROUP("spi2-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 0),
+		     CGPIO(11), CGPIO(12), CGPIO(13)),
+	PINMUX_GROUP("spi2-dual-io-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 1),
+		     CGPIO(11), CGPIO(12), CGPIO(13), CGPIO(14)),
+	PINMUX_GROUP("spi2-pins-c",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 0),
+		     PGPIO(4), PGPIO(5), PGPIO(6)),
+	PINMUX_GROUP("spi2-dual-io-pins-c",
+		     TOP_REG5_REG, TOP_REG5_SPI2_SEL | TOP_REG5_SPI2_DATA_WIDTH,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_SEL, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_DATA_WIDTH, 1),
+		     PGPIO(4), PGPIO(5), PGPIO(6), PGPIO(7)),
+	PINMUX_GROUP("spi2-rdy-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SPI2_RDY_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_RDY_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(21)),
+	PINMUX_GROUP("spi2-rdy-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SPI2_RDY_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_RDY_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(15)),
+	PINMUX_GROUP("spi2-rdy-pins-c",
+		     TOP_REG5_REG, TOP_REG5_SPI2_RDY_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SPI2_RDY_SEL, TOP_REG1_MUX_ROUTE_C),
+		     PGPIO(8)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_fspi_groups[] = {
+	PINMUX_GROUP("fspi-pins",
+		     TOP_REG1_REG, TOP_REG1_FSPI_SEL, FIELD_PREP_CONST(TOP_REG1_FSPI_SEL, 1),
+		     CGPIO(0), CGPIO(1), CGPIO(2), CGPIO(3), CGPIO(8), CGPIO(10)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sif0_groups[] = {
+	PINMUX_GROUP("sif0-pins",
+		     TOP_REG5_REG, TOP_REG5_SIF0_SEL, FIELD_PREP_CONST(TOP_REG5_SIF0_SEL, 1),
+		     SGPIO(6), SGPIO(7), SGPIO(8)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sif1_groups[] = {
+	PINMUX_GROUP("sif1-pins",
+		     TOP_REG5_REG, TOP_REG5_SIF1_SEL, FIELD_PREP_CONST(TOP_REG5_SIF1_SEL, 1),
+		     SGPIO(3), SGPIO(4), SGPIO(5)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sif2_groups[] = {
+	PINMUX_GROUP("sif2-pins-a",
+		     TOP_REG5_REG, TOP_REG5_SIF2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SIF2_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(10), PGPIO(11), PGPIO(12)),
+	PINMUX_GROUP("sif2-pins-b",
+		     TOP_REG5_REG, TOP_REG5_SIF2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SIF2_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(17), PGPIO(18), PGPIO(19)),
+	PINMUX_GROUP("sif2-pins-c",
+		     TOP_REG5_REG, TOP_REG5_SIF2_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_SIF2_SEL, TOP_REG1_MUX_ROUTE_C),
+		     DGPIO(3), DGPIO(4), DGPIO(5)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sif3_groups[] = {
+	PINMUX_GROUP("sif3-pins",
+		     TOP_REG5_REG, TOP_REG5_SIF3_SEL, FIELD_PREP_CONST(TOP_REG5_SIF3_SEL, 1),
+		     PGPIO(7), PGPIO(8), PGPIO(9)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_remote_groups[] = {
+	PINMUX_GROUP("remote-pins-a",
+		     TOP_REG6_REG, TOP_REG6_REMOTE_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_REMOTE_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(17)),
+	PINMUX_GROUP("remote-pins-b",
+		     TOP_REG6_REG, TOP_REG6_REMOTE_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_REMOTE_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(14)),
+	PINMUX_GROUP("remote-ext-pins-a",
+		     TOP_REG7_REG, TOP_REG7_REMOTE_EXT_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_REMOTE_EXT_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(18)),
+	PINMUX_GROUP("remote-ext-pins-b",
+		     TOP_REG7_REG, TOP_REG7_REMOTE_EXT_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_REMOTE_EXT_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(15)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm0_groups[] = {
+	PWM_PINMUX_GROUP("pwm0-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM0_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(0)),
+	PWM_PINMUX_GROUP("pwm0-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM0_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(13)),
+	PWM_PINMUX_GROUP("pwm0-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM0_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(1)),
+	PWM_PINMUX_GROUP("pwm0-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM0_SEL, TOP_REG6_PWM_SEL_4,
+			 CGPIO(4)),
+	PWM_PINMUX_GROUP("pwm0-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM0_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(0)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm1_groups[] = {
+	PWM_PINMUX_GROUP("pwm1-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM1_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(1)),
+	PWM_PINMUX_GROUP("pwm1-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM1_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(14)),
+	PWM_PINMUX_GROUP("pwm1-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM1_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(2)),
+	PWM_PINMUX_GROUP("pwm1-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM1_SEL, TOP_REG6_PWM_SEL_4,
+			 CGPIO(5)),
+	PWM_PINMUX_GROUP("pwm1-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM1_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(1)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm2_groups[] = {
+	PWM_PINMUX_GROUP("pwm2-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM2_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(2)),
+	PWM_PINMUX_GROUP("pwm2-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM2_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(15)),
+	PWM_PINMUX_GROUP("pwm2-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM2_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(3)),
+	PWM_PINMUX_GROUP("pwm2-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM2_SEL, TOP_REG6_PWM_SEL_4,
+			 CGPIO(6)),
+	PWM_PINMUX_GROUP("pwm2-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM2_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(2)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm3_groups[] = {
+	PWM_PINMUX_GROUP("pwm3-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM3_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(3)),
+	PWM_PINMUX_GROUP("pwm3-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM3_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(16)),
+	PWM_PINMUX_GROUP("pwm3-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM3_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(4)),
+	PWM_PINMUX_GROUP("pwm3-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM3_SEL, TOP_REG6_PWM_SEL_4,
+			 CGPIO(7)),
+	PWM_PINMUX_GROUP("pwm3-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM3_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(3)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm4_groups[] = {
+	PWM_PINMUX_GROUP("pwm4-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM4_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(4)),
+	PWM_PINMUX_GROUP("pwm4-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM4_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(11)),
+	PWM_PINMUX_GROUP("pwm4-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM4_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(5)),
+	PWM_PINMUX_GROUP("pwm4-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM4_SEL, TOP_REG6_PWM_SEL_4,
+			 DGPIO(3)),
+	PWM_PINMUX_GROUP("pwm4-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM4_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(4)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm5_groups[] = {
+	PWM_PINMUX_GROUP("pwm5-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM5_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(5)),
+	PWM_PINMUX_GROUP("pwm5-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM5_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(12)),
+	PWM_PINMUX_GROUP("pwm5-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM5_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(6)),
+	PWM_PINMUX_GROUP("pwm5-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM5_SEL, TOP_REG6_PWM_SEL_4,
+			 DGPIO(4)),
+	PWM_PINMUX_GROUP("pwm5-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM5_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(5)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm6_groups[] = {
+	PWM_PINMUX_GROUP("pwm6-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM6_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(6)),
+	PWM_PINMUX_GROUP("pwm6-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM6_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(17)),
+	PWM_PINMUX_GROUP("pwm6-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM6_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(7)),
+	PWM_PINMUX_GROUP("pwm6-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM6_SEL, TOP_REG6_PWM_SEL_4,
+			 DGPIO(5)),
+	PWM_PINMUX_GROUP("pwm6-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM6_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(6)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm7_groups[] = {
+	PWM_PINMUX_GROUP("pwm7-pins-a",
+			 TOP_REG7_REG, TOP_REG7_PWM7_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(7)),
+	PWM_PINMUX_GROUP("pwm7-pins-b",
+			 TOP_REG7_REG, TOP_REG7_PWM7_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(18)),
+	PWM_PINMUX_GROUP("pwm7-pins-c",
+			 TOP_REG7_REG, TOP_REG7_PWM7_SEL, TOP_REG6_PWM_SEL_3,
+			 SGPIO(8)),
+	PWM_PINMUX_GROUP("pwm7-pins-d",
+			 TOP_REG7_REG, TOP_REG7_PWM7_SEL, TOP_REG6_PWM_SEL_4,
+			 DGPIO(6)),
+	PWM_PINMUX_GROUP("pwm7-pins-e",
+			 TOP_REG7_REG, TOP_REG7_PWM7_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(7)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm8_groups[] = {
+	PWM_PINMUX_GROUP("pwm8-pins-a",
+			 TOP_REG6_REG, TOP_REG6_PWM8_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(8)),
+	PWM_PINMUX_GROUP("pwm8-pins-b",
+			 TOP_REG6_REG, TOP_REG6_PWM8_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(19)),
+	PWM_PINMUX_GROUP("pwm8-pins-c",
+			 TOP_REG6_REG, TOP_REG6_PWM8_SEL, TOP_REG6_PWM_SEL_3,
+			 HGPIO(6)),
+	PWM_PINMUX_GROUP("pwm8-pins-d",
+			 TOP_REG6_REG, TOP_REG6_PWM8_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(8)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm9_groups[] = {
+	PWM_PINMUX_GROUP("pwm9-pins-a",
+			 TOP_REG6_REG, TOP_REG6_PWM9_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(9)),
+	PWM_PINMUX_GROUP("pwm9-pins-b",
+			 TOP_REG6_REG, TOP_REG6_PWM9_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(20)),
+	PWM_PINMUX_GROUP("pwm9-pins-c",
+			 TOP_REG6_REG, TOP_REG6_PWM9_SEL, TOP_REG6_PWM_SEL_3,
+			 HGPIO(7)),
+	PWM_PINMUX_GROUP("pwm9-pins-d",
+			 TOP_REG6_REG, TOP_REG6_PWM9_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(9)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm10_groups[] = {
+	PWM_PINMUX_GROUP("pwm10-pins-a",
+			 TOP_REG6_REG, TOP_REG6_PWM10_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(10)),
+	PWM_PINMUX_GROUP("pwm10-pins-b",
+			 TOP_REG6_REG, TOP_REG6_PWM10_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(21)),
+	PWM_PINMUX_GROUP("pwm10-pins-c",
+			 TOP_REG6_REG, TOP_REG6_PWM10_SEL, TOP_REG6_PWM_SEL_3,
+			 HGPIO(8)),
+	PWM_PINMUX_GROUP("pwm10-pins-d",
+			 TOP_REG6_REG, TOP_REG6_PWM10_SEL, TOP_REG6_PWM_SEL_5,
+			 DSIGPIO(10)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_pwm11_groups[] = {
+	PWM_PINMUX_GROUP("pwm11-pins-a",
+			 TOP_REG6_REG, TOP_REG6_PWM11_SEL, TOP_REG6_PWM_SEL_1,
+			 PGPIO(11)),
+	PWM_PINMUX_GROUP("pwm11-pins-b",
+			 TOP_REG6_REG, TOP_REG6_PWM11_SEL, TOP_REG6_PWM_SEL_2,
+			 CGPIO(22)),
+	PWM_PINMUX_GROUP("pwm11-pins-c",
+			 TOP_REG6_REG, TOP_REG6_PWM11_SEL, TOP_REG6_PWM_SEL_3,
+			 HGPIO(9)),
+	PWM_PINMUX_GROUP("pwm11-pins-d",
+			 TOP_REG6_REG, TOP_REG6_PWM11_SEL, TOP_REG6_PWM_SEL_4,
+			 DGPIO(7)),
+	PWM_PINMUX_GROUP("pwm11-pins-e",
+			 TOP_REG6_REG, TOP_REG6_PWM11_SEL, TOP_REG6_PWM_SEL_5,
+			 LGPIO(0)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_picnt0_groups[] = {
+	PINMUX_GROUP("picnt0-pins-a",
+		     TOP_REG7_REG, TOP_REG7_PICNT0_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT0_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(12)),
+	PINMUX_GROUP("picnt0-pins-b",
+		     TOP_REG7_REG, TOP_REG7_PICNT0_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT0_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(18)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_picnt1_groups[] = {
+	PINMUX_GROUP("picnt1-pins-a",
+		     TOP_REG7_REG, TOP_REG7_PICNT1_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT1_SEL, TOP_REG1_MUX_ROUTE_A),
+		     LGPIO(1)),
+	PINMUX_GROUP("picnt1-pins-b",
+		     TOP_REG7_REG, TOP_REG7_PICNT1_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT1_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(19)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_picnt2_groups[] = {
+	PINMUX_GROUP("picnt2-pins-a",
+		     TOP_REG7_REG, TOP_REG7_PICNT2_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT2_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(17)),
+	PINMUX_GROUP("picnt2-pins-b",
+		     TOP_REG7_REG, TOP_REG7_PICNT2_SEL,
+		     FIELD_PREP_CONST(TOP_REG7_PICNT2_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(20)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_i2s_groups[] = {
+	PINMUX_GROUP("i2s-pins-a",
+		     TOP_REG6_REG, TOP_REG6_I2S_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_I2S_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(9), PGPIO(10), PGPIO(11), PGPIO(12)),
+	PINMUX_GROUP("i2s-pins-b",
+		     TOP_REG6_REG, TOP_REG6_I2S_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_I2S_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(12), CGPIO(13), CGPIO(14), CGPIO(15)),
+	PINMUX_GROUP("i2s-mclk-pins-a",
+		     TOP_REG6_REG, TOP_REG6_I2S_MCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_I2S_MCLK_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(8)),
+	PINMUX_GROUP("i2s-mclk-pins-b",
+		     TOP_REG6_REG, TOP_REG6_I2S_MCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_I2S_MCLK_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(11)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_dmic_groups[] = {
+	PINMUX_GROUP("dmic-pins-a",
+		     TOP_REG6_REG, TOP_REG6_DMIC_SEL | TOP_REG6_DMIC_DATA_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_SEL, TOP_REG1_MUX_ROUTE_A) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA0_SEL, 1) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA1_SEL, 1),
+		     PGPIO(19), PGPIO(17), PGPIO(18)),
+	PINMUX_GROUP("dmic-pins-b",
+		     TOP_REG6_REG, TOP_REG6_DMIC_SEL | TOP_REG6_DMIC_DATA_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_SEL, TOP_REG1_MUX_ROUTE_B) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA0_SEL, 1) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA1_SEL, 1),
+		     DSIGPIO(10), DSIGPIO(9), DSIGPIO(8)),
+	PINMUX_GROUP("dmic-pins-c",
+		     TOP_REG6_REG, TOP_REG6_DMIC_SEL | TOP_REG6_DMIC_DATA_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_SEL, TOP_REG1_MUX_ROUTE_C) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA0_SEL, 1) |
+		     FIELD_PREP_CONST(TOP_REG6_DMIC_DATA1_SEL, 1),
+		     CGPIO(11), CGPIO(12), CGPIO(13)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_rmii_groups[] = {
+	PINMUX_GROUP("rmii-pins-a",
+		     TOP_REG5_REG, TOP_REG5_RMII_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_RMII_SEL, TOP_REG1_MUX_ROUTE_A),
+		     DSIGPIO(2), DSIGPIO(3), DSIGPIO(4), DSIGPIO(5), DSIGPIO(7), DSIGPIO(8),
+		     DSIGPIO(9)),
+	PINMUX_GROUP("rmii-pins-b",
+		     TOP_REG5_REG, TOP_REG5_RMII_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_RMII_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(0), PGPIO(1), PGPIO(2), PGPIO(3), PGPIO(4), PGPIO(5), PGPIO(8)),
+	PINMUX_GROUP("mdio-pins-a",
+		     TOP_REG5_REG, TOP_REG5_MDIO_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_MDIO_SEL, TOP_REG1_MUX_ROUTE_A),
+		     DSIGPIO(0), DSIGPIO(1)),
+	PINMUX_GROUP("mdio-pins-b",
+		     TOP_REG5_REG, TOP_REG5_MDIO_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_MDIO_SEL, TOP_REG1_MUX_ROUTE_B),
+		     PGPIO(9), PGPIO(10)),
+	PINMUX_GROUP("mdio-internal-pins",
+		     TOP_REG5_REG, TOP_REG5_MDIO_SEL,
+		     FIELD_PREP_CONST(TOP_REG5_MDIO_SEL, TOP_REG1_MUX_ROUTE_A),
+		     DSIGPIO(9), DSIGPIO(10)),
+	PINMUX_GROUP("eth-extclk-pins-a",
+		     TOP_REG6_REG, TOP_REG6_ETH_EXTCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_ETH_EXTCLK_SEL, 1),
+		     DSIGPIO(10)),
+	PINMUX_GROUP("eth-extclk-pins-b",
+		     TOP_REG6_REG, TOP_REG6_ETH_EXTCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_ETH_EXTCLK_SEL, 1),
+		     PGPIO(7)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_eth_led_groups[] = {
+	PINMUX_GROUP("eth-led-pins-a",
+		     TOP_REG6_REG, TOP_REG6_ETH_LED_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_ETH_LED_SEL, TOP_REG1_MUX_ROUTE_A),
+		     DGPIO(0), DGPIO(1)),
+	PINMUX_GROUP("eth-led-pins-b",
+		     TOP_REG6_REG, TOP_REG6_ETH_LED_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_ETH_LED_SEL, TOP_REG1_MUX_ROUTE_B),
+		     DGPIO(5), DGPIO(6)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_rtc_groups[] = {
+	PINMUX_GROUP("rtc-clk-pins",
+		     TOP_REG6_REG, TOP_REG6_RTC_CLK_SEL, FIELD_PREP_CONST(TOP_REG6_RTC_CLK_SEL, 1),
+		     PGPIO(19)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_spclk_groups[] = {
+	PINMUX_GROUP("spclk-pins-a",
+		     TOP_REG3_REG, TOP_REG3_SPCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG3_SPCLK_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(20)),
+	PINMUX_GROUP("spclk-pins-b",
+		     TOP_REG3_REG, TOP_REG3_SPCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG3_SPCLK_SEL, TOP_REG1_MUX_ROUTE_B),
+		     LGPIO(2)),
+	PINMUX_GROUP("spclk-pins-c",
+		     TOP_REG3_REG, TOP_REG3_SPCLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG3_SPCLK_SEL, TOP_REG1_MUX_ROUTE_C),
+		     DGPIO(3)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_sp2clk_groups[] = {
+	PINMUX_GROUP("sp2clk-pins-a",
+		     TOP_REG6_REG, TOP_REG6_SP2CLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_SP2CLK_SEL, TOP_REG1_MUX_ROUTE_A),
+		     PGPIO(21)),
+	PINMUX_GROUP("sp2clk-pins-b",
+		     TOP_REG6_REG, TOP_REG6_SP2CLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_SP2CLK_SEL, TOP_REG1_MUX_ROUTE_B),
+		     CGPIO(9)),
+	PINMUX_GROUP("sp2clk-pins-c",
+		     TOP_REG6_REG, TOP_REG6_SP2CLK_SEL,
+		     FIELD_PREP_CONST(TOP_REG6_SP2CLK_SEL, TOP_REG1_MUX_ROUTE_C),
+		     DGPIO(4)),
+};
+
+/* Only the BGA package brings out the optional JTAG reset signal. */
+static const uint nt9856x_jtag_pins[] = {
+	DGPIO(3), DGPIO(4), DGPIO(5), DGPIO(6), DGPIO(2),
+};
+
+static const struct novatek_mux_setting nt9856x_jtag_settings[] = {
+	PINMUX_SETTING(TOP_REG1_REG, TOP_REG1_JTAG_SEL, FIELD_PREP_CONST(TOP_REG1_JTAG_SEL, 1)),
+};
+
+static const struct novatek_pinctrl_group nt9856x_jtag_groups[] = {
+	{
+		.name = "jtag-pins",
+		.pins = nt9856x_jtag_pins,
+		.npins = ARRAY_SIZE(nt9856x_jtag_pins),
+		.optional_last_pin = true,
+		.settings = nt9856x_jtag_settings,
+		.nsettings = ARRAY_SIZE(nt9856x_jtag_settings),
+	},
+};
+
+static const struct novatek_pinctrl_group nt9856x_adc_groups[] = {
+	PINMUX_GROUP_NO_SETTINGS("adc0-pins", AGPIO(0)),
+	PINMUX_GROUP_NO_SETTINGS("adc1-pins", AGPIO(1)),
+	PINMUX_GROUP_NO_SETTINGS("adc2-pins", AGPIO(2)),
+};
+
+#define PINMUX_FUNCTION(_id, _name) \
+	{ \
+		.name = (_name), \
+		.groups = nt9856x_##_id##_groups, \
+		.ngroups = ARRAY_SIZE(nt9856x_##_id##_groups), \
+	}
+
+static const struct novatek_pinctrl_function nt9856x_functions[] = {
+	PINMUX_FUNCTION(sdio0, "sdio0"),
+	PINMUX_FUNCTION(sdio1, "sdio1"),
+	PINMUX_FUNCTION(sdio2, "sdio2"),
+	PINMUX_FUNCTION(i2c0, "i2c0"),
+	PINMUX_FUNCTION(i2c1, "i2c1"),
+	PINMUX_FUNCTION(i2c2, "i2c2"),
+	PINMUX_FUNCTION(uart0, "uart0"),
+	PINMUX_FUNCTION(uart1, "uart1"),
+	PINMUX_FUNCTION(uart2, "uart2"),
+	PINMUX_FUNCTION(spi0, "spi0"),
+	PINMUX_FUNCTION(spi1, "spi1"),
+	PINMUX_FUNCTION(spi2, "spi2"),
+	PINMUX_FUNCTION(fspi, "fspi"),
+	PINMUX_FUNCTION(sif0, "sif0"),
+	PINMUX_FUNCTION(sif1, "sif1"),
+	PINMUX_FUNCTION(sif2, "sif2"),
+	PINMUX_FUNCTION(sif3, "sif3"),
+	PINMUX_FUNCTION(remote, "remote"),
+	PINMUX_FUNCTION(pwm0, "pwm0"),
+	PINMUX_FUNCTION(pwm1, "pwm1"),
+	PINMUX_FUNCTION(pwm2, "pwm2"),
+	PINMUX_FUNCTION(pwm3, "pwm3"),
+	PINMUX_FUNCTION(pwm4, "pwm4"),
+	PINMUX_FUNCTION(pwm5, "pwm5"),
+	PINMUX_FUNCTION(pwm6, "pwm6"),
+	PINMUX_FUNCTION(pwm7, "pwm7"),
+	PINMUX_FUNCTION(pwm8, "pwm8"),
+	PINMUX_FUNCTION(pwm9, "pwm9"),
+	PINMUX_FUNCTION(pwm10, "pwm10"),
+	PINMUX_FUNCTION(pwm11, "pwm11"),
+	PINMUX_FUNCTION(picnt0, "picnt0"),
+	PINMUX_FUNCTION(picnt1, "picnt1"),
+	PINMUX_FUNCTION(picnt2, "picnt2"),
+	PINMUX_FUNCTION(i2s, "i2s"),
+	PINMUX_FUNCTION(dmic, "dmic"),
+	PINMUX_FUNCTION(rmii, "rmii"),
+	PINMUX_FUNCTION(eth_led, "eth-led"),
+	PINMUX_FUNCTION(rtc, "rtc"),
+	PINMUX_FUNCTION(spclk, "spclk"),
+	PINMUX_FUNCTION(sp2clk, "sp2clk"),
+	PINMUX_FUNCTION(jtag, "jtag"),
+	PINMUX_FUNCTION(adc, "adc"),
+};
+
+#define PINMUX_BANK(_base, _mask, _reg) \
+	{ \
+		.pin_base = (_base), \
+		.valid_mask = (_mask), \
+		.reg = (_reg), \
+	}
+
+static const struct novatek_mux_bank nt98560_pinmux_banks[] = {
+	PINMUX_BANK(CGPIO(0), GENMASK(22, 0), TOP_REG_CGPIO_REG),
+	PINMUX_BANK(PGPIO(0), GENMASK(25, 0), TOP_REG_PGPIO_REG),
+	PINMUX_BANK(SGPIO(0), GENMASK(8, 0), TOP_REG_SGPIO_REG),
+	PINMUX_BANK(LGPIO(0), GENMASK(9, 0), TOP_REG_LGPIO_REG),
+	PINMUX_BANK(DGPIO(0), GENMASK(7, 0), TOP_REG_DGPIO_REG),
+	PINMUX_BANK(HGPIO(0), GENMASK(11, 0), TOP_REG_HGPIO_REG),
+	PINMUX_BANK(AGPIO(0), GENMASK(2, 0), TOP_REG_AGPIO_REG),
+	PINMUX_BANK(DSIGPIO(0), GENMASK(10, 0), TOP_REG_DSIGPIO_REG),
+};
+
+static const struct novatek_mux_bank nt98562_pinmux_banks[] = {
+	PINMUX_BANK(CGPIO(0), GENMASK(16, 8) | GENMASK(3, 0), TOP_REG_CGPIO_REG),
+	PINMUX_BANK(PGPIO(0), GENMASK(24, 23), TOP_REG_PGPIO_REG),
+	PINMUX_BANK(SGPIO(0), GENMASK(8, 7) | GENMASK(3, 0), TOP_REG_SGPIO_REG),
+	PINMUX_BANK(DGPIO(0), GENMASK(6, 3), TOP_REG_DGPIO_REG),
+	PINMUX_BANK(HGPIO(0), GENMASK(11, 0), TOP_REG_HGPIO_REG),
+	PINMUX_BANK(AGPIO(0), GENMASK(0, 0), TOP_REG_AGPIO_REG),
+	PINMUX_BANK(DSIGPIO(0), GENMASK(10, 0), TOP_REG_DSIGPIO_REG),
+};
+
+static int nt9856x_get_pull_field(uint pin, struct novatek_pad_field *field)
+{
+	uint bank = PIN_BANK(pin);
+	uint offset = PIN_OFFSET(pin);
+
+	field->mask = PAD_PULL_CGPIO0_VALUE;
+	field->drive_type = PAD_DRIVE_TYPE_STANDARD;
+
+	switch (bank) {
+	case 0:
+		if (offset > 22)
+			return -ENOTSUPP;
+		field->reg = offset < 16 ? PAD_PULL_CGPIO0_REG : PAD_PULL_CGPIO1_REG;
+		field->shift = 2 * (offset & 0xf);
+		break;
+
+	case 1:
+		if (offset <= 12) {
+			field->reg = PAD_PULL_PGPIO0_REG;
+			field->shift = 2 * offset;
+		} else if (offset >= 17 && offset <= 24) {
+			field->reg = PAD_PULL_PGPIO1_REG;
+			field->shift = 2 * (offset - 16);
+		} else {
+			return -ENOTSUPP;
+		}
+		break;
+
+	case 2:
+		if (offset > 8)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_SGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 3:
+		if (offset > 8)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_LGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 4:
+		if (offset < 2 || offset > 7)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_DGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 5:
+		if (offset > 11)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_HGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 6:
+		if (offset > 2)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_AGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 7:
+		if (offset > 10)
+			return -ENOTSUPP;
+		field->reg = PAD_PULL_DSIGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	default:
+		return -ENOTSUPP;
+	}
+	field->mask <<= field->shift;
+
+	return 0;
+}
+
+static int nt9856x_get_drive_field(uint pin, struct novatek_pad_field *field)
+{
+	uint bank = PIN_BANK(pin);
+	uint offset = PIN_OFFSET(pin);
+
+	field->drive_type = PAD_DRIVE_TYPE_STANDARD;
+	field->mask = PAD_DRIVE_CGPIO0_VALUE;
+
+	switch (bank) {
+	case 0:
+		if (offset <= 10) {
+			field->reg = PAD_DRIVE_CGPIO0_REG;
+			field->shift = 2 * offset;
+		} else if (offset <= 17) {
+			field->reg = PAD_DRIVE_CGPIO_HS_REG;
+			field->shift = 4 * (offset - 11);
+			field->mask = PAD_DRIVE_CGPIO_HS_VALUE;
+			field->drive_type = PAD_DRIVE_TYPE_HIGH_SPEED;
+		} else if (offset <= 22) {
+			field->reg = PAD_DRIVE_CGPIO1_REG;
+			field->shift = 2 * (offset - 16);
+		} else {
+			return -ENOTSUPP;
+		}
+		break;
+
+	case 1:
+		if (offset <= 12) {
+			field->reg = PAD_DRIVE_PGPIO0_REG;
+			field->shift = 2 * offset;
+		} else if (offset >= 17 && offset <= 25) {
+			field->reg = PAD_DRIVE_PGPIO1_REG;
+			field->shift = 2 * (offset - 16);
+		} else {
+			return -ENOTSUPP;
+		}
+		break;
+
+	case 2:
+		if (offset > 8)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_SGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 3:
+		if (offset > 8)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_LGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 4:
+		if (offset < 2 || offset > 7)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_DGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 5:
+		if (offset > 11)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_HGPIO_REG;
+		field->shift = 2 * offset;
+		if (offset <= 9)
+			field->drive_type = PAD_DRIVE_TYPE_HGPIO;
+		break;
+
+	case 6:
+		if (offset > 2)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_AGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	case 7:
+		if (offset > 10)
+			return -ENOTSUPP;
+		field->reg = PAD_DRIVE_DSIGPIO_REG;
+		field->shift = 2 * offset;
+		break;
+
+	default:
+		return -ENOTSUPP;
+	}
+	field->mask <<= field->shift;
+
+	return 0;
+}
+
+static int nt9856x_drive_to_raw(const struct novatek_pad_field *field, uint drive_ma, u32 *raw)
+{
+	switch (field->drive_type) {
+	case PAD_DRIVE_TYPE_STANDARD:
+		if (drive_ma < 4 || drive_ma > 16 || drive_ma % 4)
+			return -EINVAL;
+		*raw = drive_ma / 4 - 1;
+		return 0;
+
+	case PAD_DRIVE_TYPE_HIGH_SPEED:
+		if (drive_ma < 3 || drive_ma > 24 || drive_ma % 3)
+			return -EINVAL;
+		*raw = drive_ma / 3 - 1;
+		return 0;
+
+	case PAD_DRIVE_TYPE_HGPIO:
+		if (drive_ma == 4)
+			*raw = PAD_DRIVE_HGPIO_4MA;
+		else if (drive_ma == 10)
+			*raw = PAD_DRIVE_HGPIO_10MA;
+		else
+			return -EINVAL;
+		return 0;
+
+	default:
+		return -EINVAL;
+	}
+}
+
+static uint nt9856x_raw_to_drive(const struct novatek_pad_field *field, u32 raw)
+{
+	switch (field->drive_type) {
+	case PAD_DRIVE_TYPE_STANDARD:
+		return 4 * (raw + 1);
+	case PAD_DRIVE_TYPE_HIGH_SPEED:
+		return raw <= 7 ? 3 * (raw + 1) : 0;
+	case PAD_DRIVE_TYPE_HGPIO:
+		return raw <= PAD_DRIVE_HGPIO_10MA ? (raw ? 10 : 4) : 0;
+	default:
+		return 0;
+	}
+}
+
+static const struct novatek_pad_power nt9856x_mc0_power = {
+	.bank = {
+		.pin_base = CGPIO(0),
+		.valid_mask = GENMASK(16, 11),
+		.reg = PAD_PWR1_REG,
+	},
+	.mask = PAD_PWR1_MC0,
+	.read_mask = PAD_PWR1_VOLTAGE | PAD_PWR1_ENABLE,
+	.value_1v8 = FIELD_PREP_CONST(PAD_PWR1_VOLTAGE, 1) | FIELD_PREP_CONST(PAD_PWR1_ENABLE, 1),
+	.value_3v3 = FIELD_PREP_CONST(PAD_PWR1_VOLTAGE, 0) | FIELD_PREP_CONST(PAD_PWR1_ENABLE, 1),
+};
+
+static const struct novatek_pinctrl_soc_data nt9856x_pinctrl_data = {
+	.name = "nt9856x-pinctrl",
+	.top_resource = "top",
+	.pad_resource = "pad",
+	.pins = nt9856x_pins,
+	.npins = ARRAY_SIZE(nt9856x_pins),
+	.functions = nt9856x_functions,
+	.nfunctions = ARRAY_SIZE(nt9856x_functions),
+	.mux_pin_mask = TOP_REG_CGPIO_PIN(0),
+	.mux_peripheral = FIELD_PREP_CONST(TOP_REG_CGPIO_PIN(0), 0),
+	.mux_gpio = FIELD_PREP_CONST(TOP_REG_CGPIO_PIN(0), 1),
+	.pull_none = PAD_PULL_CGPIO0_NONE,
+	.pull_down = PAD_PULL_CGPIO0_DOWN,
+	.pull_up = PAD_PULL_CGPIO0_UP,
+	.pull_keeper = PAD_PULL_CGPIO0_KEEPER,
+	.power = &nt9856x_mc0_power,
+	.get_pull_field = nt9856x_get_pull_field,
+	.get_drive_field = nt9856x_get_drive_field,
+	.drive_to_raw = nt9856x_drive_to_raw,
+	.raw_to_drive = nt9856x_raw_to_drive,
+};
+
+static const struct novatek_pinctrl_package nt98560_package = {
+	.banks = nt98560_pinmux_banks,
+	.nbanks = ARRAY_SIZE(nt98560_pinmux_banks),
+};
+
+static const struct novatek_pinctrl_package nt98562_package = {
+	.banks = nt98562_pinmux_banks,
+	.nbanks = ARRAY_SIZE(nt98562_pinmux_banks),
+};
+
+static int nt9856x_pinctrl_probe(struct platform_device *pdev)
+{
+	return novatek_pinctrl_probe(pdev, &nt9856x_pinctrl_data);
+}
+
+static const struct of_device_id nt9856x_pinctrl_of_match[] = {
+	{ .compatible = "novatek,nt98560-pinctrl", .data = &nt98560_package },
+	{ .compatible = "novatek,nt98562-pinctrl", .data = &nt98562_package },
+	{ }
+};
+
+static struct platform_driver nt9856x_pinctrl_driver = {
+	.probe = nt9856x_pinctrl_probe,
+	.driver = {
+		.name = "nt9856x-pinctrl",
+		.of_match_table = nt9856x_pinctrl_of_match,
+	},
+};
+builtin_platform_driver(nt9856x_pinctrl_driver);

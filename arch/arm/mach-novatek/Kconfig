@@ -14,6 +14,8 @@ config MACH_NT9856X
 	select ARM_GIC
 	select ARM_GLOBAL_TIMER
 	select CACHE_L2X0
+	select PINCTRL
+	select PINCTRL_NOVATEK_NT9856X
 	select PM_GENERIC_DOMAINS if PM
 	help
 	  Support for the Novatek NT98560, NT98562 and NT98566 SoCs.
