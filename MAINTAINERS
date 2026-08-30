@@ -3379,6 +3379,10 @@ F:	Documentation/devicetree/bindings/gpio/novatek,nt9856x-gpio.yaml
 F:	Documentation/devicetree/bindings/pinctrl/novatek,nt98560-pinctrl.yaml
 F:	arch/arm/boot/dts/novatek/
 F:	arch/arm/mach-novatek/Kconfig
+F:	drivers/clk/novatek/Kconfig
+F:	drivers/clk/novatek/Makefile
+F:	drivers/clk/novatek/clk-novatek.c
+F:	drivers/clk/novatek/clk-novatek.h
 F:	drivers/gpio/gpio-novatek.c
 F:	drivers/pinctrl/novatek/Kconfig
 F:	drivers/pinctrl/novatek/Makefile
