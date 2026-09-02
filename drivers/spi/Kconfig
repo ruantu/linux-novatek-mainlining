@@ -817,6 +817,16 @@ config SPI_NPCM_PSPI
 	  This driver provides support for Nuvoton NPCM BMC
 	  Peripheral SPI controller in master mode.
 
+config SPI_NOVATEK
+	tristate "Novatek SPI controller"
+	depends on ARCH_NOVATEK || COMPILE_TEST
+	help
+	  This enables support for the SPI host controllers in Novatek
+	  NT9856x SoCs.
+
+	  Say Y or M here if you want to use this SPI controller.
+	  If unsure, say N.
+
 config SPI_NXP_FLEXSPI
 	tristate "NXP Flex SPI controller"
 	depends on ARCH_LAYERSCAPE || ARCH_MXC || COMPILE_TEST
