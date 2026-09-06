@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/spi/novatek,nt9856x-fspi.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Novatek NT9856x Flash SPI controller
+
+maintainers:
+  - Evan Zane <evan.zean@fastmail.com>
+
+allOf:
+  - $ref: /schemas/spi/spi-controller.yaml#
+
+properties:
+  compatible:
+    const: novatek,nt9856x-fspi
+
+  reg:
+    maxItems: 1
+
+  interrupts:
+    maxItems: 1
+
+  clocks:
+    maxItems: 1
+
+  resets:
+    maxItems: 1
+
+  novatek,no-dma:
+    type: boolean
+    description: Use PIO transfers only.
+
+  spi-slave: false
+
+  power-domains:
+    maxItems: 1
+
+required:
+  - compatible
+  - reg
+  - interrupts
+  - clocks
+  - resets
+  - power-domains
+  - "#address-cells"
+  - "#size-cells"
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/clock/novatek,nt9856x-clock.h>
+    #include <dt-bindings/interrupt-controller/arm-gic.h>
+    #include <dt-bindings/interrupt-controller/irq.h>
+    #include <dt-bindings/power/novatek,nt9856x-sramctrl.h>
+    #include <dt-bindings/reset/novatek,nt9856x-reset.h>
+
+    fspi: spi@f0400000 {
+        compatible = "novatek,nt9856x-fspi";
+        reg = <0xf0400000 0x1000>;
+        clocks = <&cgu NT9856X_CLK_FSPI>;
+        interrupts = <GIC_SPI 29 IRQ_TYPE_LEVEL_HIGH>;
+        resets = <&cgu NT9856X_RESET_FSPI>;
+        power-domains = <&sramctrl NT9856X_SRAM_SW_FSPI>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        flash@0 {
+            compatible = "spi-nand";
+            reg = <0>;
+            spi-max-frequency = <40000000>;
+            spi-rx-bus-width = <4>;
+            spi-tx-bus-width = <4>;
+            nand-ecc-engine = <&fspi>;
+            nand-ecc-algo = "rs";
+            nand-ecc-strength = <4>;
+            nand-ecc-step-size = <512>;
+        };
+    };
+
+...
