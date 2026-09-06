@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause) */
+/*
+ * Copyright (C) 2026 Evan Zane <evan.zean@fastmail.com>
+ */
+
+#ifndef _DT_BINDINGS_POWER_NOVATEK_NT9856X_SRAMCTRL_H
+#define _DT_BINDINGS_POWER_NOVATEK_NT9856X_SRAMCTRL_H
+
+#define NT9856X_SRAM_SW_FSPI		0
+#define NT9856X_SRAM_SW_ETH		1
+#define NT9856X_SRAM_SW_USB		2
+#define NT9856X_SRAM_SW_RSA		3
+#define NT9856X_SRAM_SW_SDIO3		4
+
+#endif /* _DT_BINDINGS_POWER_NOVATEK_NT9856X_SRAMCTRL_H */

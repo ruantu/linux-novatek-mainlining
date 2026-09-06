@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/power/novatek,nt9856x-sramctrl.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Novatek NT9856x SRAM power controller
+
+maintainers:
+  - Evan Zane <evan.zean@fastmail.com>
+
+properties:
+  compatible:
+    const: novatek,nt9856x-sramctrl
+
+  reg:
+    maxItems: 1
+
+  "#power-domain-cells":
+    const: 1
+    description:
+      The power domain IDs are defined in
+      dt-bindings/power/novatek,nt9856x-sramctrl.h.
+
+required:
+  - compatible
+  - reg
+  - "#power-domain-cells"
+
+additionalProperties: false
+
+examples:
+  - |
+    power-controller@f0011000 {
+        compatible = "novatek,nt9856x-sramctrl";
+        reg = <0xf0011000 0x4>;
+        #power-domain-cells = <1>;
+    };
+
+...

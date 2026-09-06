@@ -3377,6 +3377,7 @@ F:	Documentation/devicetree/bindings/arm/novatek.yaml
 F:	Documentation/devicetree/bindings/clock/novatek,nt9856x-cgu.yaml
 F:	Documentation/devicetree/bindings/gpio/novatek,nt9856x-gpio.yaml
 F:	Documentation/devicetree/bindings/pinctrl/novatek,nt98560-pinctrl.yaml
+F:	Documentation/devicetree/bindings/power/novatek,nt9856x-sramctrl.yaml
 F:	Documentation/devicetree/bindings/serial/novatek,nt9856x-uart.yaml
 F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-spi.yaml
 F:	Documentation/devicetree/bindings/timer/novatek,nt9856x-timer.yaml
@@ -3399,6 +3400,7 @@ F:	drivers/spi/spi-novatek.c
 F:	drivers/tty/serial/8250/8250_novatek.c
 F:	include/dt-bindings/clock/novatek,nt9856x-clock.h
 F:	include/dt-bindings/gpio/novatek,nt9856x-gpio.h
+F:	include/dt-bindings/power/novatek,nt9856x-sramctrl.h
 F:	include/dt-bindings/reset/novatek,nt9856x-reset.h
 
 ARM/NUVOTON MA35 ARCHITECTURE
