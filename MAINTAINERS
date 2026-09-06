@@ -3396,6 +3396,7 @@ F:	drivers/pinctrl/novatek/Makefile
 F:	drivers/pinctrl/novatek/pinctrl-novatek-nt9856x.c
 F:	drivers/pinctrl/novatek/pinctrl-novatek.c
 F:	drivers/pinctrl/novatek/pinctrl-novatek.h
+F:	drivers/pmdomain/novatek/
 F:	drivers/spi/spi-novatek.c
 F:	drivers/tty/serial/8250/8250_novatek.c
 F:	include/dt-bindings/clock/novatek,nt9856x-clock.h
