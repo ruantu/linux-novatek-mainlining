@@ -3376,6 +3376,7 @@ S:	Maintained
 F:	Documentation/devicetree/bindings/arm/novatek.yaml
 F:	Documentation/devicetree/bindings/clock/novatek,nt9856x-cgu.yaml
 F:	Documentation/devicetree/bindings/gpio/novatek,nt9856x-gpio.yaml
+F:	Documentation/devicetree/bindings/mmc/novatek,nt9856x-mmc.yaml
 F:	Documentation/devicetree/bindings/pinctrl/novatek,nt98560-pinctrl.yaml
 F:	Documentation/devicetree/bindings/power/novatek,nt9856x-sramctrl.yaml
 F:	Documentation/devicetree/bindings/serial/novatek,nt9856x-uart.yaml
