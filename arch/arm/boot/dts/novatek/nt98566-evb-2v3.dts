@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
 /dts-v1/;
 
+#include <dt-bindings/gpio/novatek,nt9856x-gpio.h>
+
 #include "nt98566.dtsi"
 
 / {
@@ -13,6 +15,14 @@
 
 	chosen {
 		stdout-path = "serial0:115200n8";
+	};
+
+	vcc_3v3: regulator-vcc-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "DC_3.3V";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
 	};
 
 	vdd_core: regulator-vdd-core {
@@ -42,6 +52,21 @@
 		spi-rx-bus-width = <4>;
 		spi-tx-bus-width = <4>;
 	};
+};
+
+&mmc0 {
+	pinctrl-0 = <&sdio0_pins>, <&sdio0_3v3_pins>;
+	pinctrl-names = "default";
+	bus-width = <4>;
+	cap-sd-highspeed;
+	cd-gpios = <&gpio CGPIO(9) GPIO_ACTIVE_LOW>;
+	disable-wp;
+	max-frequency = <48000000>;
+	no-1-8-v;
+	vmmc-supply = <&vcc_3v3>;
+	vqmmc-supply = <&vcc_3v3>;
+
+	status = "okay";
 };
 
 &uart0 {
