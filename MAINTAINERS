@@ -3383,6 +3383,7 @@ F:	Documentation/devicetree/bindings/serial/novatek,nt9856x-uart.yaml
 F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-fspi.yaml
 F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-spi.yaml
 F:	Documentation/devicetree/bindings/timer/novatek,nt9856x-timer.yaml
+F:	Documentation/devicetree/bindings/watchdog/novatek,nt9856x-wdt.yaml
 F:	arch/arm/boot/dts/novatek/
 F:	arch/arm/mach-novatek/Kconfig
 F:	drivers/clk/novatek/Kconfig
