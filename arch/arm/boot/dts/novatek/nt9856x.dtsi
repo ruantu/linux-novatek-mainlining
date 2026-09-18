@@ -113,6 +113,13 @@
 			resets = <&cgu NT9856X_RESET_TIMER>;
 		};
 
+		watchdog: watchdog@f0050000 {
+			compatible = "novatek,nt9856x-wdt";
+			reg = <0xf0050000 0x1000>;
+			clocks = <&cgu NT9856X_CLK_WDT>;
+			resets = <&cgu NT9856X_RESET_WDT>;
+		};
+
 		gpio: gpio@f0070000 {
 			compatible = "novatek,nt9856x-gpio";
 			reg = <0xf0070000 0x100>;
