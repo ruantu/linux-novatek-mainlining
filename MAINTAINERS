@@ -3404,6 +3404,7 @@ F:	drivers/pmdomain/novatek/
 F:	drivers/spi/spi-novatek-fspi.c
 F:	drivers/spi/spi-novatek.c
 F:	drivers/tty/serial/8250/8250_novatek.c
+F:	drivers/watchdog/novatek_wdt.c
 F:	include/dt-bindings/clock/novatek,nt9856x-clock.h
 F:	include/dt-bindings/gpio/novatek,nt9856x-gpio.h
 F:	include/dt-bindings/power/novatek,nt9856x-sramctrl.h
