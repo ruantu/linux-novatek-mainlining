@@ -3397,6 +3397,7 @@ F:	drivers/clk/novatek/clk-novatek.h
 F:	drivers/clocksource/timer-novatek.c
 F:	drivers/cpufreq/novatek-cpufreq.c
 F:	drivers/gpio/gpio-novatek.c
+F:	drivers/mfd/novatek-rtcsys.c
 F:	drivers/mmc/host/novatek-mmc.c
 F:	drivers/pinctrl/novatek/Kconfig
 F:	drivers/pinctrl/novatek/Makefile
@@ -3412,6 +3413,7 @@ F:	include/dt-bindings/clock/novatek,nt9856x-clock.h
 F:	include/dt-bindings/gpio/novatek,nt9856x-gpio.h
 F:	include/dt-bindings/power/novatek,nt9856x-sramctrl.h
 F:	include/dt-bindings/reset/novatek,nt9856x-reset.h
+F:	include/linux/mfd/novatek-rtcsys.h
 
 ARM/NUVOTON MA35 ARCHITECTURE
 M:	Jacky Huang <ychuang3@nuvoton.com>
