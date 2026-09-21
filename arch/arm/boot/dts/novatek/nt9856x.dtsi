@@ -129,6 +129,7 @@
 
 			rtc: rtc {
 				compatible = "novatek,nt9856x-rtc";
+				wakeup-source;
 			};
 		};
 

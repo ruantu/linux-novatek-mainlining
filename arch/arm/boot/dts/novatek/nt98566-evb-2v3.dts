@@ -69,6 +69,10 @@
 	status = "okay";
 };
 
+&rtcsys {
+	status = "okay";
+};
+
 &uart0 {
 	pinctrl-0 = <&uart0_pins>;
 	pinctrl-names = "default";
