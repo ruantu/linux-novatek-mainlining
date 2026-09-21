@@ -131,6 +131,11 @@
 				compatible = "novatek,nt9856x-rtc";
 				wakeup-source;
 			};
+
+			pwbc: poweroff {
+				compatible = "novatek,nt9856x-pwbc";
+				status = "disabled";
+			};
 		};
 
 		gpio: gpio@f0070000 {
