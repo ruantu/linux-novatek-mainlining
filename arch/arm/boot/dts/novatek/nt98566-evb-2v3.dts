@@ -39,6 +39,10 @@
 	operating-points-v2 = <&cpu_opp_table>;
 };
 
+&drtc {
+	status = "okay";
+};
+
 &fspi {
 	pinctrl-0 = <&fspi_pins>;
 	pinctrl-names = "default";

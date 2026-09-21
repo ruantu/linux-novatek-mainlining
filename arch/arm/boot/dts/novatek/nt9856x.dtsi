@@ -157,6 +157,16 @@
 				      <&pinctrl DSIGPIO(0) DSIGPIO(0) DSIGPIO_NUM_PINS>;
 		};
 
+		drtc: rtc@f00b0000 {
+			compatible = "novatek,nt9856x-drtc";
+			reg = <0xf00b0000 0x100>;
+			clocks = <&cgu NT9856X_CLK_DRTC>;
+			interrupts = <GIC_SPI 4 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_DRTC>;
+			wakeup-source;
+			status = "disabled";
+		};
+
 		spi0: spi@f0230000 {
 			compatible = "novatek,nt9856x-spi";
 			reg = <0xf0230000 0x10000>;
