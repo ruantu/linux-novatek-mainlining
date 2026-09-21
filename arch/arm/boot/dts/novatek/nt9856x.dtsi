@@ -120,6 +120,18 @@
 			resets = <&cgu NT9856X_RESET_WDT>;
 		};
 
+		rtcsys: rtc@f0060000 {
+			compatible = "novatek,nt9856x-rtcsys";
+			reg = <0xf0060000 0x100>;
+			interrupts = <GIC_SPI 56 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_RTC>;
+			status = "disabled";
+
+			rtc: rtc {
+				compatible = "novatek,nt9856x-rtc";
+			};
+		};
+
 		gpio: gpio@f0070000 {
 			compatible = "novatek,nt9856x-gpio";
 			reg = <0xf0070000 0x100>;
