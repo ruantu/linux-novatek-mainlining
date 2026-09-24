@@ -56,6 +56,14 @@
 			#reset-cells = <1>;
 		};
 
+		timer: timer@f0040000 {
+			compatible = "novatek,nt9856x-timer";
+			reg = <0xf0040000 0x240>;
+			clocks = <&cgu NT9856X_CLK_TIMER>;
+			interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_TIMER>;
+		};
+
 		gpio: gpio@f0070000 {
 			compatible = "novatek,nt9856x-gpio";
 			reg = <0xf0070000 0x100>;
