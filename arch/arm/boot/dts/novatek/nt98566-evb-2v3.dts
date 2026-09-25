@@ -43,6 +43,13 @@
 	status = "okay";
 };
 
+&ethernet {
+	pinctrl-0 = <&eth_led_pins_b>;
+	pinctrl-names = "default";
+
+	status = "okay";
+};
+
 &fspi {
 	pinctrl-0 = <&fspi_pins>;
 	pinctrl-names = "default";

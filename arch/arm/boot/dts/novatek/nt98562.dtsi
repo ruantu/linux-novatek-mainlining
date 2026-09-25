@@ -11,6 +11,12 @@
 	};
 };
 
+&ethernet {
+	phy-mode = "mii";
+	phy-handle = <&internal_phy>;
+	max-speed = <100>;
+};
+
 &gpio {
 	gpio-reserved-ranges = <CGPIO(4) 4>,
 			       <CGPIO(17) 6>,
