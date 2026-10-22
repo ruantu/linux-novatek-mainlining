@@ -69,6 +69,10 @@
 	};
 };
 
+&hash {
+	status = "okay";
+};
+
 &mmc0 {
 	pinctrl-0 = <&sdio0_pins>, <&sdio0_3v3_pins>;
 	pinctrl-names = "default";

@@ -419,6 +419,15 @@
 			status = "disabled";
 		};
 
+		hash: crypto@f0670000 {
+			compatible = "novatek,nt9856x-hash";
+			reg = <0xf0670000 0x100>;
+			clocks = <&cgu NT9856X_CLK_HASH>;
+			interrupts = <GIC_SPI 28 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_HASH>;
+			status = "disabled";
+		};
+
 		timer@ffd00200 {
 			compatible = "arm,cortex-a9-global-timer";
 			reg = <0xffd00200 0x20>;
