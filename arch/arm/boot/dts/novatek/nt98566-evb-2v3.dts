@@ -39,6 +39,10 @@
 	operating-points-v2 = <&cpu_opp_table>;
 };
 
+&crypto {
+	status = "okay";
+};
+
 &drtc {
 	status = "okay";
 };

@@ -410,6 +410,15 @@
 			status = "disabled";
 		};
 
+		crypto: crypto@f0620000 {
+			compatible = "novatek,nt9856x-crypto";
+			reg = <0xf0620000 0x100>;
+			clocks = <&cgu NT9856X_CLK_CRYPTO>;
+			interrupts = <GIC_SPI 38 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_CRYPTO>;
+			status = "disabled";
+		};
+
 		timer@ffd00200 {
 			compatible = "arm,cortex-a9-global-timer";
 			reg = <0xffd00200 0x20>;
