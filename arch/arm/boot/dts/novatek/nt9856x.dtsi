@@ -428,6 +428,16 @@
 			status = "disabled";
 		};
 
+		rng: rng@f0680000 {
+			compatible = "novatek,nt9856x-rng";
+			reg = <0xf0680000 0x10>;
+			clocks = <&cgu NT9856X_CLK_TRNG>,
+				 <&cgu NT9856X_CLK_TRNG_RO>;
+			clock-names = "core", "ro";
+			resets = <&cgu NT9856X_RESET_TRNG>;
+			status = "disabled";
+		};
+
 		rsa: crypto@f06a0000 {
 			compatible = "novatek,nt9856x-rsa";
 			reg = <0xf06a0000 0x100>;

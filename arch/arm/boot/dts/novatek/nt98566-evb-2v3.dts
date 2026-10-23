@@ -88,6 +88,10 @@
 	status = "okay";
 };
 
+&rng {
+	status = "okay";
+};
+
 &rsa {
 	status = "okay";
 };
