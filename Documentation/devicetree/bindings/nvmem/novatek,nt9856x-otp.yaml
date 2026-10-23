@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/nvmem/novatek,nt9856x-otp.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Novatek NT9856x OTP controller
+
+maintainers:
+  - Evan Zane <evan.zean@fastmail.com>
+
+allOf:
+  - $ref: nvmem.yaml#
+
+properties:
+  compatible:
+    const: novatek,nt9856x-otp
+
+  reg:
+    maxItems: 1
+
+  clocks:
+    items:
+      - description: OTP controller gate clock
+      - description: APB clock used for OTP access timing
+
+  clock-names:
+    items:
+      - const: otp
+      - const: apb
+
+  resets:
+    maxItems: 1
+
+required:
+  - compatible
+  - reg
+  - clocks
+  - clock-names
+  - resets
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/clock/novatek,nt9856x-clock.h>
+    #include <dt-bindings/reset/novatek,nt9856x-reset.h>
+
+    efuse@f0660000 {
+        compatible = "novatek,nt9856x-otp";
+        reg = <0xf0660000 0x34>;
+        clocks = <&cgu NT9856X_CLK_EFUSE>, <&cgu NT9856X_CLK_APB>;
+        clock-names = "otp", "apb";
+        resets = <&cgu NT9856X_RESET_EFUSE>;
+    };
