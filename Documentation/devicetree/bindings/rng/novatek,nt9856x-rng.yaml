@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/rng/novatek,nt9856x-rng.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Novatek NT9856x True Random Number Generator
+
+maintainers:
+  - Evan Zane <evan.zean@fastmail.com>
+
+properties:
+  compatible:
+    const: novatek,nt9856x-rng
+
+  reg:
+    maxItems: 1
+
+  clocks:
+    items:
+      - description: Core clock
+      - description: Ring oscillator clock
+
+  clock-names:
+    items:
+      - const: core
+      - const: ro
+
+  resets:
+    maxItems: 1
+
+required:
+  - compatible
+  - reg
+  - clocks
+  - clock-names
+  - resets
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/clock/novatek,nt9856x-clock.h>
+    #include <dt-bindings/reset/novatek,nt9856x-reset.h>
+
+    rng@f0680000 {
+        compatible = "novatek,nt9856x-rng";
+        reg = <0xf0680000 0x10>;
+        clocks = <&cgu NT9856X_CLK_TRNG>, <&cgu NT9856X_CLK_TRNG_RO>;
+        clock-names = "core", "ro";
+        resets = <&cgu NT9856X_RESET_TRNG>;
+    };

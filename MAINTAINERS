@@ -3389,6 +3389,7 @@ F:	Documentation/devicetree/bindings/pinctrl/novatek,nt98560-pinctrl.yaml
 F:	Documentation/devicetree/bindings/power/novatek,nt9856x-sramctrl.yaml
 F:	Documentation/devicetree/bindings/power/reset/novatek,nt9856x-pwbc.yaml
 F:	Documentation/devicetree/bindings/pwm/novatek,nt9856x-pwm.yaml
+F:	Documentation/devicetree/bindings/rng/novatek,nt9856x-rng.yaml
 F:	Documentation/devicetree/bindings/rtc/novatek,nt9856x-drtc.yaml
 F:	Documentation/devicetree/bindings/rtc/novatek,nt9856x-rtc.yaml
 F:	Documentation/devicetree/bindings/serial/novatek,nt9856x-uart.yaml
