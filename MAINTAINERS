@@ -3399,6 +3399,7 @@ F:	Documentation/devicetree/bindings/timer/novatek,nt9856x-timer.yaml
 F:	Documentation/devicetree/bindings/watchdog/novatek,nt9856x-wdt.yaml
 F:	arch/arm/boot/dts/novatek/
 F:	arch/arm/mach-novatek/Kconfig
+F:	drivers/char/hw_random/novatek-rng.c
 F:	drivers/clk/novatek/Kconfig
 F:	drivers/clk/novatek/Makefile
 F:	drivers/clk/novatek/clk-novatek-nt9856x.c
