@@ -88,6 +88,10 @@
 	status = "okay";
 };
 
+&otp {
+	status = "okay";
+};
+
 &rng {
 	status = "okay";
 };

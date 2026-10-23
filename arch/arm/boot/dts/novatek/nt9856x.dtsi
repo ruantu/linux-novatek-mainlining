@@ -419,6 +419,16 @@
 			status = "disabled";
 		};
 
+		otp: efuse@f0660000 {
+			compatible = "novatek,nt9856x-otp";
+			reg = <0xf0660000 0x34>;
+			clocks = <&cgu NT9856X_CLK_EFUSE>,
+				 <&cgu NT9856X_CLK_APB>;
+			clock-names = "otp", "apb";
+			resets = <&cgu NT9856X_RESET_EFUSE>;
+			status = "disabled";
+		};
+
 		hash: crypto@f0670000 {
 			compatible = "novatek,nt9856x-hash";
 			reg = <0xf0670000 0x100>;
