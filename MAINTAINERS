@@ -3413,6 +3413,7 @@ F:	drivers/pinctrl/novatek/pinctrl-novatek.c
 F:	drivers/pinctrl/novatek/pinctrl-novatek.h
 F:	drivers/pmdomain/novatek/
 F:	drivers/power/reset/novatek-pwbc.c
+F:	drivers/pwm/pwm-novatek.c
 F:	drivers/rtc/rtc-novatek-drtc.c
 F:	drivers/rtc/rtc-novatek.c
 F:	drivers/spi/spi-novatek-fspi.c
