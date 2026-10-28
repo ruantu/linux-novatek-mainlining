@@ -3377,6 +3377,7 @@ F:	Documentation/devicetree/bindings/arm/novatek.yaml
 F:	Documentation/devicetree/bindings/clock/novatek,nt9856x-cgu.yaml
 F:	Documentation/devicetree/bindings/counter/novatek,nt9856x-ccnt.yaml
 F:	Documentation/devicetree/bindings/gpio/novatek,nt9856x-gpio.yaml
+F:	Documentation/devicetree/bindings/mfd/novatek,nt9856x-pwmss.yaml
 F:	Documentation/devicetree/bindings/mfd/novatek,nt9856x-rtcsys.yaml
 F:	Documentation/devicetree/bindings/mmc/novatek,nt9856x-mmc.yaml
 F:	Documentation/devicetree/bindings/net/novatek,nt9856x-dwmac.yaml
