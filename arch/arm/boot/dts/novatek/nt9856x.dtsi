@@ -198,6 +198,10 @@
 				compatible = "novatek,nt9856x-pwm";
 				#pwm-cells = <3>;
 			};
+
+			ccnt: counter {
+				compatible = "novatek,nt9856x-ccnt";
+			};
 		};
 
 		spi0: spi@f0230000 {
