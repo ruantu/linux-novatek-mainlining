@@ -2,12 +2,45 @@
 /dts-v1/;
 
 #include <dt-bindings/gpio/novatek,nt9856x-gpio.h>
+#include <dt-bindings/input/input.h>
 
 #include "nt98566.dtsi"
 
 / {
 	model = "Novatek NT98566 EVB 2V3";
 	compatible = "novatek,nt98566-evb-2v3", "novatek,nt98566";
+
+	adc-keys {
+		compatible = "adc-keys";
+		io-channels = <&adc 0>;
+		io-channel-names = "buttons";
+		keyup-threshold-microvolt = <2500000>;
+
+		button-down {
+			press-threshold-microvolt = <1505000>;
+			linux,code = <KEY_DOWN>;
+		};
+
+		button-left {
+			press-threshold-microvolt = <1007000>;
+			linux,code = <KEY_LEFT>;
+		};
+
+		button-ok {
+			press-threshold-microvolt = <0>;
+			linux,code = <KEY_OK>;
+		};
+
+		button-right {
+			press-threshold-microvolt = <2007000>;
+			linux,code = <KEY_RIGHT>;
+		};
+
+		button-up {
+			press-threshold-microvolt = <509000>;
+			linux,code = <KEY_UP>;
+		};
+	};
 
 	aliases {
 		serial0 = &uart0;
@@ -31,6 +64,17 @@
 		regulator-min-microvolt = <950000>;
 		regulator-max-microvolt = <950000>;
 		regulator-always-on;
+	};
+};
+
+&adc {
+	pinctrl-0 = <&adc0_pins>;
+	pinctrl-names = "default";
+
+	status = "okay";
+
+	channel@0 {
+		reg = <0>;
 	};
 };
 
@@ -101,6 +145,10 @@
 };
 
 &rtcsys {
+	status = "okay";
+};
+
+&thermal_sensor {
 	status = "okay";
 };
 
