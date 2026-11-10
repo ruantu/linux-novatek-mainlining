@@ -14,6 +14,19 @@
 	chosen {
 		stdout-path = "serial0:115200n8";
 	};
+
+	vdd_core: regulator-vdd-core {
+		compatible = "regulator-fixed";
+		regulator-name = "VDDK";
+		regulator-min-microvolt = <950000>;
+		regulator-max-microvolt = <950000>;
+		regulator-always-on;
+	};
+};
+
+&cpu0 {
+	cpu-supply = <&vdd_core>;
+	operating-points-v2 = <&cpu_opp_table>;
 };
 
 &uart0 {
