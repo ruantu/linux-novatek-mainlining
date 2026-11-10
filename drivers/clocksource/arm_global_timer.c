@@ -352,6 +352,13 @@ static const struct gt_prescaler_config gt_prescaler_configs[] = {
 	 */
 	{ .compatible = "ti,am43", .prescaler = 50 },
 	{ .compatible = "xlnx,zynq-7000", .prescaler = 2 },
+	/*
+	 * NT9856x boots at 960 MHz and clocks the timer at CPU/8. Dividing
+	 * by 12 gives a 10 MHz timer rate compatible with all CPU OPPs.
+	 */
+	{ .compatible = "novatek,nt98560", .prescaler = 12 },
+	{ .compatible = "novatek,nt98562", .prescaler = 12 },
+	{ .compatible = "novatek,nt98566", .prescaler = 12 },
 	{ .compatible = NULL }
 };
 
