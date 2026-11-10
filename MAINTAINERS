@@ -3386,6 +3386,7 @@ F:	drivers/clk/novatek/clk-novatek-nt9856x.c
 F:	drivers/clk/novatek/clk-novatek.c
 F:	drivers/clk/novatek/clk-novatek.h
 F:	drivers/clocksource/timer-novatek.c
+F:	drivers/cpufreq/novatek-cpufreq.c
 F:	drivers/gpio/gpio-novatek.c
 F:	drivers/pinctrl/novatek/Kconfig
 F:	drivers/pinctrl/novatek/Makefile

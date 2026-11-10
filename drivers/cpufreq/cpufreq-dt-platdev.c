@@ -154,6 +154,10 @@ static const struct of_device_id blocklist[] __initconst = {
 	{ .compatible = "nvidia,tegra210", },
 	{ .compatible = "nvidia,tegra234", },
 
+	{ .compatible = "novatek,nt98560", },
+	{ .compatible = "novatek,nt98562", },
+	{ .compatible = "novatek,nt98566", },
+
 	{ .compatible = "qcom,apq8096", },
 	{ .compatible = "qcom,milos", },
 	{ .compatible = "qcom,msm8909", },
