@@ -245,6 +245,15 @@
 			status = "disabled";
 		};
 
+		ir: ir-receiver@f0250000 {
+			compatible = "novatek,nt9856x-ir";
+			reg = <0xf0250000 0x2c>;
+			clocks = <&cgu NT9856X_CLK_REMOTE>;
+			interrupts = <GIC_SPI 25 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_REMOTE>;
+			status = "disabled";
+		};
+
 		adc: adc@f0260000 {
 			compatible = "novatek,nt9856x-adc";
 			reg = <0xf0260000 0x84>;
