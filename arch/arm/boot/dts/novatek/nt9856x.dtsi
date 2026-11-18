@@ -245,6 +245,17 @@
 			status = "disabled";
 		};
 
+		sif: spi@f0240000 {
+			compatible = "novatek,nt9856x-sif";
+			reg = <0xf0240000 0x200>;
+			clocks = <&cgu NT9856X_CLK_SIF>;
+			interrupts = <GIC_SPI 40 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&cgu NT9856X_RESET_SIF>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
 		ir: ir-receiver@f0250000 {
 			compatible = "novatek,nt9856x-ir";
 			reg = <0xf0250000 0x2c>;
