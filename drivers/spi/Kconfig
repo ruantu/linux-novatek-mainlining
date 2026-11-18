@@ -842,6 +842,20 @@ config SPI_NOVATEK_FSPI
 	  Say Y or M here if you want to use this flash SPI controller.
 	  If unsure, say N.
 
+config SPI_NOVATEK_SIF
+	tristate "Novatek SIF controller"
+	depends on ARCH_NOVATEK || COMPILE_TEST
+	depends on OF
+	help
+	  This enables support for the serial interface controllers in Novatek
+	  NT9856x SoCs, providing transmit-only SPI host communication
+	  for LCD control and similar peripherals.
+	  All four channels support PIO, and channels 0 and 1 also support
+	  internal DMA transfers.
+
+	  Say Y or M here if you want to use this SIF controller.
+	  If unsure, say N.
+
 config SPI_NXP_FLEXSPI
 	tristate "NXP Flex SPI controller"
 	depends on ARCH_LAYERSCAPE || ARCH_MXC || COMPILE_TEST

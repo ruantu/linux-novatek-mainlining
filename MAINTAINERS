@@ -3435,6 +3435,7 @@ F:	drivers/pwm/pwm-novatek.c
 F:	drivers/rtc/rtc-novatek-drtc.c
 F:	drivers/rtc/rtc-novatek.c
 F:	drivers/spi/spi-novatek-fspi.c
+F:	drivers/spi/spi-novatek-sif.c
 F:	drivers/spi/spi-novatek.c
 F:	drivers/tty/serial/8250/8250_novatek.c
 F:	drivers/watchdog/novatek_wdt.c
