@@ -3397,6 +3397,7 @@ F:	Documentation/devicetree/bindings/rtc/novatek,nt9856x-drtc.yaml
 F:	Documentation/devicetree/bindings/rtc/novatek,nt9856x-rtc.yaml
 F:	Documentation/devicetree/bindings/serial/novatek,nt9856x-uart.yaml
 F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-fspi.yaml
+F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-sif.yaml
 F:	Documentation/devicetree/bindings/spi/novatek,nt9856x-spi.yaml
 F:	Documentation/devicetree/bindings/timer/novatek,nt9856x-timer.yaml
 F:	Documentation/devicetree/bindings/watchdog/novatek,nt9856x-wdt.yaml
